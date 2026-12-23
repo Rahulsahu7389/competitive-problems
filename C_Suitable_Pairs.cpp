@@ -46,157 +46,61 @@ T power(T x,T n){
   return pro;
 }
 
-void merge(vector<int> tree[], int treeNode)
-{
-    int len1 = tree[2 * treeNode].size();
-    int len2 = tree[2 * treeNode + 1].size();
-    int index1 = 0, index2 = 0;
-
-    while (index1 < len1 && index2 < len2) {
-
-
-        if (tree[2 * treeNode][index1]
-            > tree[2 * treeNode + 1][index2]) {
-
-            tree[treeNode].push_back(
-                tree[2 * treeNode + 1][index2]);
-            index2++;
-        }
-        else {
-            tree[treeNode].push_back(
-                tree[2 * treeNode][index1]);
-            index1++;
-        }
-    }
-
-    while (index1 < len1) {
-        tree[treeNode].push_back(
-            tree[2 * treeNode][index1]);
-        index1++;
-    }
-
-    while (index2 < len2) {
-        tree[treeNode].push_back(
-            tree[2 * treeNode + 1][index2]);
-        index2++;
-    }
-    return;
-}
-
-
-void buildkro(vector<int> tree[], int* arr, int start, int end,
-           int treeNode)
-{
-
-    if (start == end) {
-        tree[treeNode].push_back(arr[start]);
-        return;
-    }
-    int mid = (start + end) / 2;
-
-    buildkro(tree, arr, start, mid, 2 * treeNode);
-    buildkro(tree, arr, mid + 1, end, 2 * treeNode + 1);
-    merge(tree, treeNode);
-    return;
-}
-
-
-int querykro(vector<int> tree[], int treeNode, int start,
-          int end, int left, int right)
-{
-
-    if (start > right || end < left) {
-        return 0;
-    }
-
-    if (start >= left && end <= right) {
-        return tree[treeNode].end()
-               - upper_bound(tree[treeNode].begin(),
-                             tree[treeNode].end(), right);
-    }
-
-    int mid = (start + end) / 2;
-
-    int op1 = querykro(tree, 2 * treeNode, start, mid, left,
-                    right);
-
-    int op2 = querykro(tree, 2 * treeNode + 1, mid + 1, end,
-                    left, right);
-    return op1 + op2;
-}
-
-
 
 void solve(){
    //your code starts from here
-   ll n;
+   int n;
    cin>>n;
-   vector<int> arr(n);
-   for (ll  i = 0; i < n ; i++)
+   vector<int> v(n);
+   map<int,vector<int>> mp;
+   for (int  i = 0; i < n ; i++)
    {
-    
-    cin>>arr[i];
+    cin>>v[i];
+    mp[v[i]].push_back(i);
    }
+
+   //finding the longest window ending at r
+   vector<int> mxwindow(n,1);
+   int r = 0, l =0;
+   int diff =0;
+   map<int,int> freq;
+   while(r<n){
+    freq[v[r]]++;
+    if(freq[v[r]]==1) diff++;
+    while(r-l+1>diff){
+        freq[v[l]]--;
+        if(freq[v[l]]==0){
+            diff--;
+            freq.erase(v[l]);
+        }
+        l++;
+    }
+    mxwindow[r] = r -l +1;
+    r++;
+   }
+
+   ll ans =0;
+   for(auto &val:mp){
+    int sz = val.second.size();
+    for(int i =1;i<sz;i++){
+        //check for i-1
+        int l = val.second[i-1]+1, r = val.second[i]-1;
+        if(r-l+1<=mxwindow[r]) ans++;
+        if(i-2>=0){
+            l = val.second[i-2]+1;
+            if(r-l+1<=mxwindow[r]) ans++;
+        }
+    }
+   }
+   cout<<ans<<endl;
    
-
-    int next_right[n];
-
-    vector<int> tree[4 * n];
-
-    unordered_map<int, int> ump;
-    unordered_map<int,vector<int>> temp;
-
-    for (int i = n - 1; i >= 0; i--) {
-        if (ump[arr[i]] == 0) {
-            next_right[i] = n;
-            ump[arr[i]] = i;
-        }
-        else {
-            next_right[i] = ump[arr[i]];
-            ump[arr[i]] = i;
-        }
-    }
-
-    buildkro(tree, next_right, 0, n - 1, 1);
-
-    for (int i = 0; i < n ; i++)
-    {
-        temp[arr[i]].push_back(i);
-    }
-
-    ll ans = 0;
-    for(auto & val:temp){
-        auto &vec = val.second;
-        int sz = vec.size();
-        for (int  i = 0; i < sz ; i++)
-        {
-            if(i+1<sz){
-                int limit = vec[i+1]-1;
-                int st =  vec[i]+1;
-                int sum = querykro(tree, 1, 0, n - 1,st , limit);
-                int len = (limit - (st)+1);
-                if(sum == len) ans++;
-            }
-            if(i+2<sz){
-                int limit = vec[i+2]-1;
-                int st =  vec[i]+1;
-                int sum = querykro(tree, 1, 0, n - 1,st , limit);
-                int len = (limit - (st)+1);
-                if(sum == len) ans++;
-            }
-        }
-        
-    }
-    
-
-    cout<<ans<<endl;
 }
 
 int main() 
 { 
     ios::sync_with_stdio(0); 
     cin.tie(0); 
-    ll T; 
+    int T; 
     cin >> T; 
     while (T--) { 
         solve(); 
